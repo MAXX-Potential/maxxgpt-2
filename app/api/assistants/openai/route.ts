@@ -6,7 +6,14 @@ export const runtime: ServerRuntime = "edge"
 
 export async function GET() {
   try {
-    const profile = await getServerProfile()
+    let profile
+    try {
+      profile = await getServerProfile()
+    } catch (error) {
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
+        status: 401
+      })
+    }
 
     checkApiKey(profile.openai_api_key, "OpenAI")
 

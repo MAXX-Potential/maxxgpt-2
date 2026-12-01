@@ -12,7 +12,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const profile = await getServerProfile()
+    let profile
+    try {
+      profile = await getServerProfile()
+    } catch (error) {
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
+        status: 401
+      })
+    }
 
     checkApiKey(profile.google_gemini_api_key, "Google")
 
@@ -73,7 +80,7 @@ export async function POST(request: Request) {
       errorMessage =
         "Google Gemini API Key is incorrect. Please fix it in your profile settings."
     }
-    
+
     return new Response(JSON.stringify({ message: errorMessage }), {
       status: errorCode
     })
