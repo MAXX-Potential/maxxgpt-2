@@ -18,7 +18,14 @@ export async function POST(request: Request) {
   console.log("openai messages", messages, "\n\n\n")
 
   try {
-    const profile = await getServerProfile()
+    let profile
+    try {
+      profile = await getServerProfile()
+    } catch (error) {
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
+        status: 401
+      })
+    }
 
     checkApiKey(profile.openai_api_key, "OpenAI")
 
